@@ -1,24 +1,25 @@
 import socket
 from time import time
-from colorama import Fore, init
 import math
 
-init(autoreset=True) 
+
 s = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
 
-s.connect(('26.92.69.208', 8000))
+ip = input('Enter IP:\n>> ')
 
-data = str('').encode()
+s.connect((ip, 8000))
 
-file = r'dist\test.exe'
-s.send(file.encode())
+data = bytearray()
 
-answ = int(s.recv(10).decode())
+file = r'file_sender\dist\test.exe'
+s.send(file.encode(encoding='utf-16'))
+
+answ = int(s.recv(10).decode(encoding='utf-16'))
 if answ != 1: exit(f'Что то пошле не так, ошибка [ {answ} ]')
 
 
-frame_count = float(s.recv(1024).decode())
-frame_size = int(s.recv(1024).decode())
+frame_count = float(s.recv(1024).decode(encoding='utf-16'))
+frame_size = int(s.recv(1024).decode(encoding='utf-16'))
 
 print(f'Колличество фреймов  : {math.ceil(frame_count)}')
 print(f'Размер одного фрейма : {frame_size}')
@@ -31,7 +32,7 @@ while True:
     frame = s.recv(frame_size)
     # print(len(frame))
     if frame == b'':
-        print(f'\nВремени затрачено    : {round(time_all)} секунд {round((time_all - round(time_all))*100)} милисекунд')
+        print(f'\nВремени затрачено    : {round(time_all)} секунд {abs(round((time_all - round(time_all))*100))} милисекунд')
         break
     data += frame
     end = time()
@@ -42,11 +43,10 @@ while True:
     speed = round((frame_size / 1024) / (end-start), 1)
     procent = round(k/frame_count * 50)
     if last != procent:
-        if 0 <= procent < 10:
-            prefix = Fore.RED
         print(f"\rПроцес выполнения    : {procent*'━':50s} | {speed} Кб/С ", end="")
         last = procent
     
     
 
 open('test.exe', 'wb').write(data)
+input('Нажмите для продолжения...')
